@@ -31,13 +31,14 @@ def handling_missing(df: pd.DataFrame) -> pd.DataFrame:
     """Fill missing values: mode for categoricals, median for numerics."""
     df = df.copy()
     for col in df.columns:
-        if df[col].dtype == "object":
+        if pd.api.types.is_numeric_dtype(df[col]):
+            df[col] = df[col].fillna(df[col].median())
+        else:
+            # Covers object, StringDtype (Arrow-backed), datetime, etc.
             if df[col].mode().empty:
                 df[col] = df[col].fillna("Unknown")
             else:
                 df[col] = df[col].fillna(df[col].mode()[0])
-        else:
-            df[col] = df[col].fillna(df[col].median())
     return df
 
 
